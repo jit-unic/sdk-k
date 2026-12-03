@@ -1,0 +1,10 @@
+DirectoryIndex index.php
+Options -Indexes
+<FilesMatch "^(mail\.example\.php|CTI-ME\.txt|composer\.(json|lock)|\.git.*)$">
+Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:\.git|\.github|tests|vendor)(?:/|$) - [F,L]
+</IfModule>

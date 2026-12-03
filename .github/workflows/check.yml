@@ -1,0 +1,17 @@
+name: Check PHP form
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Form validation and attachment checks
+        run: |
+          php -d upload_max_filesize=6M -d post_max_size=12M -S 127.0.0.1:8080 > /tmp/sdk-k-php.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          python3 tests/test_form.py
